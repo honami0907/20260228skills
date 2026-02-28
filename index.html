@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>手土産・ギフトAIソムリエ</title>
+
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Mock Data -->
+    <script src="mock_data.js"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant:wght@300;400;500&family=Zen+Old+Mincho:wght@400;700&family=Space+Grotesk:wght@300;400&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* 
+         * Design Mix: 05. Order × 10. Luxury 
+         */
+        :root {
+            --color-bg: #0A0A0A;
+            --color-gold: #D4AF37;
+            --color-gold-30: rgba(212, 175, 55, 0.3);
+            --color-gold-10: rgba(212, 175, 55, 0.1);
+            --color-gray: #8A8A8A;
+            --color-silver: #E5E4E2;
+        }
+
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-silver);
+            font-family: 'Zen Old Mincho', serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Mobile First Container */
+        .app-container {
+            width: 100%;
+            max-width: 414px;
+            /* Max mobile width */
+            min-height: 100vh;
+            position: relative;
+            background-color: var(--color-bg);
+            border-left: 1px solid var(--color-gold-30);
+            border-right: 1px solid var(--color-gold-30);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Typography */
+        .font-eng-title {
+            font-family: 'Cormorant', serif;
+        }
+
+        .font-eng-mono {
+            font-family: 'Space Grotesk', sans-serif;
+            letter-spacing: 0.1em;
+        }
+
+        /* Grid & Lines (Order) */
+        .grid-bg {
+            background-image:
+                linear-gradient(var(--color-gold-10) 1px, transparent 1px),
+                linear-gradient(90deg, var(--color-gold-10) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: -1px -1px;
+        }
+
+        .fine-line-bottom {
+            border-bottom: 1px solid var(--color-gold-30);
+        }
+
+        .fine-line-top {
+            border-top: 1px solid var(--color-gold-30);
+        }
+
+        .fine-line-all {
+            border: 1px solid var(--color-gold-30);
+        }
+
+        /* Luxury Components */
+        .btn-luxury {
+            border: 1px solid var(--color-gold-30);
+            color: var(--color-gold);
+            background: transparent;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-luxury::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 100%;
+            background: rgba(212, 175, 55, 0.05);
+            transition: width 0.5s ease;
+            z-index: -1;
+        }
+
+        .btn-luxury:hover {
+            border-color: var(--color-gold);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+        }
+
+        .btn-luxury:hover::before {
+            width: 100%;
+        }
+
+        .btn-luxury:disabled {
+            opacity: 0.3;
+            pointer-events: none;
+            border-color: var(--color-gray);
+            color: var(--color-gray);
+        }
+
+        .chip {
+            border: 1px solid var(--color-gray);
+            color: var(--color-silver);
+            transition: all 0.3s ease;
+        }
+
+        .chip.active {
+            border-color: var(--color-gold);
+            color: var(--color-gold);
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        /* Input / Textarea */
+        .luxury-input {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--color-gold-30);
+            color: var(--color-silver);
+            font-family: 'Zen Old Mincho', serif;
+            transition: border-color 0.3s ease;
+        }
+
+        .luxury-input:focus {
+            outline: none;
+            border-bottom-color: var(--color-gold);
+        }
+
+        .luxury-input::placeholder {
+            color: #555;
+        }
+
+        /* Animations */
+        .fade-enter {
+            animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* AI Loading Spinner (Order × Luxury) */
+        .ai-spinner {
+            width: 80px;
+            height: 80px;
+            position: relative;
+            animation: spin 8s linear infinite;
+        }
+
+        .ai-spinner::before,
+        .ai-spinner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 1px solid var(--color-gold-30);
+            transition: all 0.5s;
+        }
+
+        .ai-spinner::before {
+            transform: rotate(45deg);
+            border-color: var(--color-gold);
+            animation: pulse-glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse-glow {
+            0% {
+                box-shadow: 0 0 5px rgba(212, 175, 55, 0.2);
+            }
+
+            100% {
+                box-shadow: 0 0 20px rgba(212, 175, 55, 0.6);
+            }
+        }
+
+        /* Scrollbar hide */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Toast */
+        .toast {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--color-bg);
+            border: 1px solid var(--color-gold);
+            color: var(--color-gold);
+            padding: 12px 24px;
+            font-size: 0.875rem;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 50;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body x-data="appData()" class="grid-bg">
+
+    <div class="app-container">
+        <!-- Header -->
+        <header
+            class="h-16 flex items-center justify-between px-6 fine-line-bottom shrink-0 z-10 bg-[#0A0A0A bg-opacity-90 backdrop-blur"
+            x-show="currentScreen !== 'S01' && currentScreen !== 'S04'">
+            <button type="button" @click="goBack()"
+                class="text-[#8A8A8A] hover:text-[#D4AF37] transition-colors h-8 w-8 flex items-center justify-center p-0">
+                <i class="ph-light ph-arrow-left text-xl" x-show="currentScreen !== 'S02'"></i>
+            </button>
+            <div class="font-eng-title text-[#D4AF37] text-xl tracking-widest whitespace-nowrap">Gift Sommelier
+            </div>
+            <div class="w-8"></div><!-- spacer -->
+        </header>
+
+        <!-- S01: トップ画面 -->
+        <main class="flex-1 flex flex-col items-center justify-center p-8 relative" x-show="currentScreen === 'S01'"
+            style="display:none;">
+            <!-- Decor -->
+            <div class="absolute top-1/4 w-[1px] h-32 bg-[#D4AF37] opacity-30"></div>
+
+            <div class="text-center z-10 fade-enter">
+                <h1 class="font-eng-title text-[#D4AF37] text-4xl mb-2 tracking-[0.2em] uppercase">Gift<br>Sommelier
+                </h1>
+                <div class="font-eng-mono text-[#8A8A8A] text-xs mb-12 tracking-widest uppercase">System v0.1.0</div>
+
+                <p class="text-[15px] leading-loose mb-16 tracking-widest">
+                    あなたの大切な人へ、<br>
+                    物語のある贈り物を。
+                </p>
+
+                <button type="button" @click="goTo('S02')"
+                    class="btn-luxury w-full py-4 px-8 text-sm tracking-[0.2em] uppercase">
+                    相談を始める
+                </button>
+
+                <div class="mt-12">
+                    <button type="button" @click="resetData()"
+                        class="text-[#8A8A8A] text-xs hover:text-[#D4AF37] underline decoration-[#8A8A8A] hover:decoration-[#D4AF37] underline-offset-4 transition-colors">
+                        [Dev] データをリセット
+                    </button>
+                </div>
+            </div>
+
+            <!-- Decor Bottom -->
+            <div class="absolute bottom-12 w-full flex justify-between px-8">
+                <div class="h-[1px] w-8 bg-[#D4AF37] opacity-30"></div>
+                <div class="h-[1px] w-8 bg-[#D4AF37] opacity-30"></div>
+            </div>
+        </main>
+
+        <!-- S02: クイック診断画面 -->
+        <main class="flex-1 flex flex-col p-6 overflow-y-auto" x-show="currentScreen === 'S02'" style="display:none;">
+            <div class="flex justify-between items-center mb-8 fine-line-bottom pb-4">
+                <span class="font-eng-mono text-[#D4AF37] text-xs">STEP 01/02</span>
+                <span class="text-xs text-[#8A8A8A] tracking-widest">基本情報</span>
+            </div>
+
+            <div class="space-y-10 flex-1">
+                <!-- Q1 -->
+                <div>
+                    <h2 class="text-sm text-[#D4AF37] mb-4 tracking-widest flex items-center">
+                        <span class="font-eng-mono text-xs mr-3 opacity-50">01</span>誰に贈りますか？
+                    </h2>
+                    <div class="flex flex-wrap gap-3">
+                        <template x-for="opt in options.relation">
+                            <button type="button" @click="diagnosis.relation = opt"
+                                :class="{'active': diagnosis.relation === opt}"
+                                class="chip px-4 py-2 text-xs tracking-wider">
+                                <span x-text="opt"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div>
+                    <h2 class="text-sm text-[#D4AF37] mb-4 tracking-widest flex items-center">
+                        <span class="font-eng-mono text-xs mr-3 opacity-50">02</span>予算は？
+                    </h2>
+                    <div class="flex flex-wrap gap-3">
+                        <template x-for="opt in options.budget">
+                            <button type="button" @click="diagnosis.budget = opt"
+                                :class="{'active': diagnosis.budget === opt}"
+                                class="chip px-4 py-2 text-xs tracking-wider">
+                                <span x-text="opt"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div>
+                    <h2 class="text-sm text-[#D4AF37] mb-4 tracking-widest flex items-center">
+                        <span class="font-eng-mono text-xs mr-3 opacity-50">03</span>シチュエーションは？
+                    </h2>
+                    <div class="flex flex-wrap gap-3">
+                        <template x-for="opt in options.situation">
+                            <button type="button" @click="diagnosis.situation = opt"
+                                :class="{'active': diagnosis.situation === opt}"
+                                class="chip px-4 py-2 text-xs tracking-wider">
+                                <span x-text="opt"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 必須チェックでボタン表示 -->
+            <div class="mt-8 mb-4 h-14">
+                <button type="button" x-show="isDiagnosisComplete()" @click="goTo('S03')"
+                    class="btn-luxury w-full h-full text-sm tracking-[0.2em] fade-enter">
+                    次へ進む <i class="ph-light ph-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </main>
+
+        <!-- S03: フリーテキスト入力画面 -->
+        <main class="flex-1 flex flex-col p-6 overflow-y-auto" x-show="currentScreen === 'S03'" style="display:none;">
+            <div class="flex justify-between items-center mb-8 fine-line-bottom pb-4">
+                <span class="font-eng-mono text-[#D4AF37] text-xs">STEP 02/02</span>
+                <span class="text-xs text-[#8A8A8A] tracking-widest">詳細情報</span>
+            </div>
+
+            <div class="flex-1 flex flex-col">
+                <h2 class="text-sm text-[#D4AF37] mb-2 tracking-widest flex items-center">
+                    <span class="font-eng-mono text-xs mr-3 opacity-50">OPT</span>記憶の手掛かり
+                </h2>
+                <p class="text-xs text-[#8A8A8A] mb-8 leading-relaxed">
+                    相手の趣味、最近の会話で気になったこと、避けたいものなど、なんでも自由に教えてください。<br>
+                    （例：最近釣りにハマっている、甘いお菓子は苦手）
+                </p>
+
+                <textarea x-model="diagnosis.freeText" class="luxury-input w-full h-40 resize-none leading-loose p-2"
+                    placeholder="ここにテキストを入力..."></textarea>
+            </div>
+
+            <div class="mt-8 mb-4 flex flex-col gap-4">
+                <button type="button" @click="startAiThinking()"
+                    class="btn-luxury w-full py-4 text-sm tracking-[0.2em]">
+                    AIに提案を依頼する
+                </button>
+                <button type="button" @click="startAiThinking()"
+                    class="text-[#8A8A8A] text-xs py-2 hover:text-white transition-colors tracking-widest">
+                    スキップして提案へ
+                </button>
+            </div>
+        </main>
+
+        <!-- S04: AI厳選中（ローディング） -->
+        <main class="flex-1 flex flex-col items-center justify-center p-8 relative" x-show="currentScreen === 'S04'"
+            style="display:none;">
+            <div class="ai-spinner mb-12"></div>
+
+            <div class="h-6 overflow-hidden text-center">
+                <!-- Alpine's transition doesn't work well with intervals simply, using x-text swapping -->
+                <p class="text-sm text-[#D4AF37] tracking-widest fade-enter" x-text="loadingMessages[loadingIndex]"></p>
+            </div>
+
+            <div class="font-eng-mono text-[#8A8A8A] text-xs mt-8 tracking-widest uppercase">
+                Processing Data...
+            </div>
+        </main>
+
+        <!-- S05: 提案結果画面 -->
+        <main class="flex-1 flex flex-col overflow-y-auto" x-show="currentScreen === 'S05'" style="display:none;">
+            <div class="p-6 fine-line-bottom sticky top-0 bg-[#0A0A0A] bg-opacity-95 backdrop-blur z-20">
+                <p class="text-xs text-[#8A8A8A] mb-2 tracking-widest">AIソムリエからのご提案</p>
+                <h2 class="text-lg text-[#D4AF37] tracking-wider">厳選した5つの品</h2>
+            </div>
+
+            <div class="p-6 space-y-8 pb-32">
+                <template x-for="(item, index) in mockSuggestions" :key="item.id">
+                    <div class="fine-line-all p-4 relative group cursor-pointer" @click="viewDetail(item.id)">
+                        <!-- Number Decor -->
+                        <div class="absolute -top-3 -left-3 w-6 h-6 bg-[#0A0A0A] border border-[#D4AF37] flex items-center justify-center font-eng-mono text-[#D4AF37] text-xs"
+                            x-text="'0'+(index+1)"></div>
+
+                        <div class="flex gap-4">
+                            <!-- Image Mock -->
+                            <div class="w-24 h-24 shrink-0 bg-[#111] fine-line-all overflow-hidden relative">
+                                <img :src="item.image_url" alt="product"
+                                    class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition-opacity duration-500 blur-[1px] group-hover:blur-0">
+                                <div class="absolute inset-0 border border-[rgba(255,255,255,0.1)] m-1"></div>
+                            </div>
+
+                            <div class="flex-1 flex flex-col justify-between">
+                                <div>
+                                    <p class="text-xs text-[#8A8A8A] tracking-wider mb-1" x-text="item.brand"></p>
+                                    <h3 class="text-sm text-[#E5E4E2] leading-tight mb-2" x-text="item.name"></h3>
+                                </div>
+                                <p class="font-eng-mono text-xs text-[#D4AF37]" x-text="item.price_range"></p>
+                            </div>
+                        </div>
+
+                        <!-- Story Highlight -->
+                        <div class="mt-4 pt-4 border-t border-[rgba(212,175,55,0.1)]">
+                            <p class="text-xs text-[#8A8A8A] leading-loose relative pl-4">
+                                <span
+                                    class="absolute left-0 top-0 text-[#D4AF37] text-lg leading-none font-serif">"</span>
+                                <span class="line-clamp-2" x-text="item.story"></span>
+                            </p>
+                            <div class="text-right mt-2">
+                                <span
+                                    class="text-xs text-[#D4AF37] tracking-widest uppercase flex items-center justify-end">
+                                    詳細を見る <i class="ph-light ph-arrow-right ml-1"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Sticky bottom action -->
+            <div
+                class="fixed bottom-0 left-0 right-0 w-full max-w-[414px] mx-auto p-6 bg-gradient-to-t from-[#0A0A0A] to-transparent pointer-events-none pb-8">
+                <button type="button" @click="goTo('S02')"
+                    class="btn-luxury w-full py-4 text-xs tracking-widest pointer-events-auto bg-[#0A0A0A]">
+                    <i class="ph-light ph-sliders mr-2 text-sm"></i> 条件を変えて再相談
+                </button>
+            </div>
+        </main>
+
+        <!-- S06: ギフト詳細画面 -->
+        <main class="flex-1 flex flex-col overflow-y-auto" x-show="currentScreen === 'S06'" style="display:none;">
+            <template x-if="selectedGift">
+                <div class="pb-32">
+                    <!-- Hero Image Area -->
+                    <div class="relative w-full aspect-square bg-[#111] fine-line-bottom">
+                        <img :src="selectedGift.image_url" alt=""
+                            class="w-full h-full object-cover opacity-80 mix-blend-screen">
+                        <!-- Gradient Overlay -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] to-transparent"></div>
+
+                        <div class="absolute bottom-6 left-6 right-6">
+                            <p class="font-eng-mono text-xs text-[#D4AF37] mb-2 tracking-widest" x-text="item.brand">
+                            </p>
+                            <h2 class="text-xl text-[#E5E4E2] leading-relaxed mb-1" x-text="item.name"></h2>
+                            <p class="font-eng-mono text-sm text-[#8A8A8A]" x-text="item.price_range"></p>
+                        </div>
+                    </div>
+
+                    <div class="p-6 space-y-10">
+                        <!-- Story Section -->
+                        <section>
+                            <h3 class="text-xs text-[#D4AF37] mb-4 tracking-widest flex items-center">
+                                <i class="ph-light ph-sparkle mr-2 text-base"></i> AIソムリエからの推薦状
+                            </h3>
+                            <div class="p-5 fine-line-all relative bg-[rgba(212,175,55,0.02)]">
+                                <!-- Corner Decors -->
+                                <div class="absolute top-0 left-0 w-2 h-2 border-t border-l border-[#D4AF37]"></div>
+                                <div class="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-[#D4AF37]"></div>
+
+                                <p class="text-[13px] text-[#E5E4E2] leading-loose" x-text="selectedGift.story"></p>
+                            </div>
+                        </section>
+
+                        <!-- Message Idea Section -->
+                        <section>
+                            <h3 class="text-xs text-[#D4AF37] mb-4 tracking-widest flex items-center">
+                                <i class="ph-light ph-envelope-simple mr-2 text-base"></i> 添え状・メッセージ案
+                            </h3>
+                            <div class="p-5 border border-dashed border-[#8A8A8A] relative">
+                                <p class="text-[13px] text-[#8A8A8A] leading-loose italic"
+                                    x-text="selectedGift.message_idea"></p>
+                                <button type="button" @click="showToast('メッセージをクリップボードにコピーしました')"
+                                    class="absolute top-3 right-3 text-[#D4AF37] hover:text-white">
+                                    <i class="ph-light ph-copy text-lg"></i>
+                                </button>
+                            </div>
+                        </section>
+
+                        <!-- Extra details mock -->
+                        <section class="border-t border-[rgba(212,175,55,0.1)] pt-6">
+                            <ul class="text-xs text-[#8A8A8A] space-y-3 font-eng-mono tracking-wider">
+                                <li class="flex justify-between"><span>AVAILABILITY</span> <span
+                                        class="text-[#E5E4E2]">ONLINE / STORE</span></li>
+                                <li class="flex justify-between"><span>SHIPPING</span> <span class="text-[#E5E4E2]">2-3
+                                        DAYS</span></li>
+                                <li class="flex justify-between"><span>MATCH RATE</span> <span
+                                        class="text-[#D4AF37]">98%</span></li>
+                            </ul>
+                        </section>
+                    </div>
+
+                    <!-- Sticky Bottom CTA -->
+                    <div
+                        class="fixed bottom-0 left-0 right-0 w-full max-w-[414px] mx-auto p-6 bg-gradient-to-t from-[#0A0A0A] to-transparent pointer-events-none">
+                        <button type="button" @click="purchaseMock()"
+                            class="btn-luxury w-full py-4 text-sm tracking-[0.2em] pointer-events-auto bg-[#0A0A0A] flex items-center justify-center">
+                            このギフトを贈る <i class="ph-light ph-shopping-bag ml-3"></i>
+                        </button>
+                    </div>
+                </div>
+            </template>
+        </main>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="toast" :class="{'show': toastVisible}" x-text="toastMessage"></div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // XSS Prevention Utility
+        function escapeHtml(unsafe) {
+            return (unsafe || '').toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('appData', () => ({
+                // 状態管理
+                currentScreen: 'S01',
+                history: [], // 戻る機能のための履歴
+
+                // データ
+                options: {
+                    relation: ['取引先', '上司', '友人', '家族', '恋人', '自分'],
+                    budget: ['〜¥3,000', '¥3,000〜¥5,000', '¥5,000〜¥10,000', '¥10,000〜'],
+                    situation: ['手土産', '誕生日', 'お礼', 'お詫び', '季節の挨拶', 'その他']
+                },
+
+                diagnosis: {
+                    relation: null,
+                    budget: null,
+                    situation: null,
+                    freeText: ''
+                },
+
+                mockSuggestions: [], // 初期ロード時は空
+                selectedGift: null,
+
+                // UI状態
+                loadingMessages: [
+                    "相手のペルソナを分析中...",
+                    "条件に合うアイテムを検索中...",
+                    "ギフトに添えるストーリーを執筆中..."
+                ],
+                loadingIndex: 0,
+                loadingInterval: null,
+
+                toastVisible: false,
+                toastMessage: '',
+                toastTimer: null,
+
+                init() {
+                    // localStorageからの復帰 (v0.1.0)
+                    const saved = localStorage.getItem('handgift_ai_v0');
+                    if (saved) {
+                        try {
+                            const parsed = JSON.parse(saved);
+                            this.diagnosis = parsed.diagnosis || this.diagnosis;
+                        } catch (e) {
+                            console.error('Failed to load state', e);
+                        }
+                    }
+                },
+
+                // 永続化
+                saveState() {
+                    localStorage.setItem('handgift_ai_v0', JSON.stringify({
+                        diagnosis: this.diagnosis
+                    }));
+                },
+
+                // S01の開発用デバッグボタン
+                resetData() {
+                    localStorage.removeItem('handgift_ai_v0');
+                    location.reload();
+                },
+
+                // 画面遷移
+                goTo(screenId) {
+                    if (this.currentScreen === screenId) return;
+
+                    // バグ防止: 前提条件ガード
+                    if (screenId === 'S03' && !this.isDiagnosisComplete()) {
+                        this.showToast('全ての基本情報を選択してください');
+                        return; // 必須項目がない場合は進めない
+                    }
+                    if (screenId === 'S06' && !this.selectedGift) {
+                        this.goTo('S05'); // データがない場合は一覧に戻す
+                        return;
+                    }
+
+                    this.history.push(this.currentScreen);
+                    this.currentScreen = screenId;
+
+                    if (screenId === 'S02') {
+                        // S02に戻る際に少しスクロールを上に戻す
+                        window.scrollTo(0, 0);
+                    }
+
+                    this.saveState();
+                },
+
+                goBack() {
+                    if (this.history.length > 0) {
+                        this.currentScreen = this.history.pop();
+                    } else {
+                        this.currentScreen = 'S01';
+                    }
+                },
+
+                // S02 の必須チェック
+                isDiagnosisComplete() {
+                    return this.diagnosis.relation && this.diagnosis.budget && this.diagnosis.situation;
+                },
+
+                // ====== 診断ロジック (Mock) ======
+                calculateScore(item) {
+                    let score = 0;
+
+                    // 完全一致ボーナス
+                    if (item.tags.relation.includes(this.diagnosis.relation)) score += 50;
+                    if (item.tags.budget.includes(this.diagnosis.budget)) score += 50;
+                    if (item.tags.situation.includes(this.diagnosis.situation)) score += 30;
+
+                    // フリーテキストのキーワードマッチング（より高度に）
+                    const text = this.diagnosis.freeText || "";
+                    if (text.length > 0) {
+                        // 雑多な入力からキーワードを抽出して商品名とストーリーにマッチさせる
+                        const keywords = text.split(/[\s,、。！？]+/).filter(k => k.trim().length > 0);
+                        keywords.forEach(k => {
+                            if (item.name.includes(k) || item.story.includes(k) || item.brand.includes(k)) {
+                                score += 30; // 強い関連性
+                            }
+                        });
+
+                        // デモ用の特定キーワードへの強い関連付け
+                        if ((text.includes('酒') || text.includes('飲')) && (item.name.includes('ジン') || item.name.includes('シャンパーニュ') || item.name.includes('ビール') || item.name.includes('タンブラー') || item.name.includes('ツナ'))) score += 50;
+                        if ((text.includes('肉') || text.includes('牛')) && item.name.includes('ローストビーフ')) score += 80;
+                        if ((text.includes('香') || text.includes('リラックス')) && (item.name.includes('ミスト') || item.name.includes('ディフューザー') || item.name.includes('バスソルト'))) score += 50;
+                        if ((text.includes('甘い') || text.includes('菓子') || text.includes('ケーキ')) && (item.name.includes('ガレット') || item.name.includes('フィナンシェ') || item.name.includes('コンポート') || item.name.includes('チーズケーキ'))) score += 50;
+                        if (text.includes("テスト")) score = 0;
+                    }
+
+                    return score;
+                },
+
+                // S03 -> S04 -> S05 の非同期モック
+                startAiThinking() {
+                    // 安全なエスケープ
+                    this.diagnosis.freeText = escapeHtml(this.diagnosis.freeText);
+
+                    // ガード節
+                    if (!this.isDiagnosisComplete()) {
+                        this.goTo('S01'); // 壊れた状態ならトップへ戻す
+                        return;
+                    }
+
+                    this.goTo('S04');
+                    this.loadingIndex = 0;
+
+                    // メッセージ切り替えアニメーション
+                    this.loadingInterval = setInterval(() => {
+                        this.loadingIndex = (this.loadingIndex + 1) % this.loadingMessages.length;
+                    }, 1500);
+
+                    // 擬似APIコール遅延 (3.5秒)
+                    setTimeout(() => {
+                        clearInterval(this.loadingInterval);
+
+                        // フェーズガード: ユーザーが戻るボタン等でS04を離れていたら無視
+                        if (this.currentScreen === 'S04') {
+
+                            if (this.diagnosis.freeText.includes('テスト')) {
+                                // 境界値テスト用
+                                this.mockSuggestions = [MOCK_DATA[0], MOCK_DATA[3], MOCK_DATA.find(i => i.id === 'z999')];
+                            } else {
+                                // 上位5件を取得
+                                let scoredItems = MOCK_DATA.filter(i => i.id !== 'z999').map(item => ({
+                                    ...item,
+                                    score: this.calculateScore(item)
+                                }));
+
+                                // ランダム要素を少し足して同点ブレを作る
+                                scoredItems.forEach(i => i.score += Math.random() * 5);
+
+                                scoredItems.sort((a, b) => b.score - a.score);
+                                this.mockSuggestions = scoredItems.slice(0, 5); // 提案数を5に変更
+                            }
+
+                            // 履歴をリセットしてS05へ
+                            this.goTo('S05');
+                        }
+                    }, 3500);
+                },
+
+                // S05 -> S06
+                viewDetail(id) {
+                    const gift = this.mockSuggestions.find(g => g.id === id);
+                    if (gift) {
+                        this.selectedGift = gift;
+                        window.scrollTo(0, 0);
+                        this.goTo('S06');
+                    }
+                },
+
+                // 購入モック
+                purchaseMock() {
+                    if (!this.selectedGift) return;
+                    this.showToast('外部ECサイトへ遷移します（プロトタイプのためここまで）');
+                },
+
+                // トースト表示
+                showToast(msg) {
+                    this.toastMessage = msg;
+                    this.toastVisible = true;
+
+                    if (this.toastTimer) clearTimeout(this.toastTimer);
+                    this.toastTimer = setTimeout(() => {
+                        this.toastVisible = false;
+                    }, 3000);
+                }
+            }));
+        });
+    </script>
+</body>
+
+</html>
